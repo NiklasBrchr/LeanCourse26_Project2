@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+#click_suggestions
 
 
 def evens : Set ℕ := {n : ℕ | Even n}
@@ -125,3 +126,10 @@ lemma eq_of_two_pow_eq_two_pow_add_two (a b : ℕ) (h : 2^b = 2^a + 2): a = 1 �
   --   simp at h
   --   have hb :
   -- ·
+lemma two_to_the_k_eq_zero_mod_8 (k : ℕ) (h: k ≥ 3) : 2^ k % 8 = 0 := by
+  have h2 : (k - 3) + 3 = k := by exact Nat.sub_add_cancel h
+  calc 2^k % 8 = 2^3 * 2^(k-3) % 8 := by rw [pow_mul_pow_sub 2 h]
+       _ = 8 * 2^(k-3) % 8 := by rw[← Nat.pow_add']
+       _ = 0 := by simp
+
+
