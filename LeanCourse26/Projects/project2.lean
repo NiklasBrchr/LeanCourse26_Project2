@@ -9,13 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 def evens : Set ℕ := {n : ℕ | Even n}
 def odds : Set ℕ := {n : ℕ | Odd n}
 
-example : evensᶜ = odds := by
-  ext n
-  simp [evens, odds]
 
-lemma evens_complement_is_odds : evensᶜ = odds := by
-  ext n
-  simp [evens, odds]
 
 lemma if_l_is_in_evens_complement_then_it_is_in_odds (l : ℕ) (h: l ∈ evensᶜ): l ∈ odds := by
   simp [odds]
@@ -50,3 +44,7 @@ lemma three_pow_mod_eight (l : ℕ) : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := by
     rw [Nat.mul_mod]
     rw[Nat.pow_mod]
     simp
+
+    lemma even_of_three_pow_mod_four_eq_one (l : ℕ) (h : 3^l % 4 = 1): l ∈ evens := by
+      by_contra h
+      have hec : l ∈ evensᶜ := (Set.mem_compl_iff evens l).mpr h --
