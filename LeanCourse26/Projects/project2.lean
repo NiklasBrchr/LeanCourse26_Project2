@@ -44,7 +44,7 @@ lemma two_to_the_k_eq_zero_mod_8 (k : ℕ) (h: k ≥ 3) : 2^ k % 8 = 0 := by
 
 lemma even_of_three_pow_mod_four_eq_one (l : ℕ) (h : 3^l % 4 = 1): l ∈ evens := by
   by_contra hneven
-  have hlodd : l ∈ odds := Nat.not_even_iff_odd.mp hneven -- TODO: Das muss auch noch so gemacht werden in Zeile 35 und 36
+  have hlodd : l ∈ odds := Nat.not_even_iff_odd.mp hneven
   have hml : ∃ (m : ℕ), l = 2 * m + 1 := by exact Odd.exists_bit1 hlodd
   obtain ⟨m, hm⟩ := hlodd
   rw [hm] at h
@@ -66,7 +66,6 @@ lemma eq_of_two_pow_eq_two_pow_add_two (a b : ℕ) (h : 2^b = 2^a + 2): a = 1 �
   have hobv : 1 < 2 := by trivial
   have hba : b > a := (Nat.pow_lt_pow_iff_right hobv).mp ha
   have hbaequ : b ≥ a := by omega
-  -- have hb_umf : 2^a * (2^(b-a) - 1) = 2 := by
   have haba := calc
     2 = 2^b - 2^a := by omega
     _ = 2^a * 2^(b - a) - 2^a := by rw [pow_mul_pow_sub 2 hbaequ]
@@ -112,9 +111,113 @@ lemma eq_of_two_pow_eq_two_pow_add_two (a b : ℕ) (h : 2^b = 2^a + 2): a = 1 �
       exact hb1
 
 
+#check Int.add_emod
+#check Nat.pow_eq_self_iff
+#check abs_eq
+#loogle
+#check Nat.Prime.pow_eq_iff
 
-  theorem abs_two_pow_sub_three_pow_eq_one_iff (k l : ℕ) (h : |(2 : ℤ)^k - 3^l| = 1) :
-  (k = 1 ∧ l = 0) ∨ (k = 1 ∧ l = 1) ∨ (k = 2 ∧ l = 1) ∨ (k = 3 ∧ l = 2):= by
+theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^l| = 1) :
+(k = 1 ∧ l = 0) ∨ (k = 1 ∧ l = 1) ∨ (k = 2 ∧ l = 1) ∨ (k = 3 ∧ l = 2):= by
+  obtain hA | hB := (abs_eq (by norm_num : (0 : ℤ) ≤ 1)).mp h
+  · have h' : 2^k = 3^l + 1 := by
+      have : (2:ℤ)^k = 3^l + 1 := by linarith
+      exact_mod_cast this
+    have hl : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := three_pow_mod_eight l
+    obtain hl1 | hl2 := hl
+    · have h2 : (3^l + 1) % 8 = 2 := by omega
+      rw [← h'] at h2
+      have hnzero : 2^k % 8 ≠ 0 := by omega
+      have hk : k ≤ 2 := by
+        by_contra hkn2
+        push Not at hkn2
+        have hk3 : k ≥ 3 := hkn2
+        have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8  k hk3
+        contradiction
+      by_cases hk0 : k = 0
+      · rw [hk0] at h'
+        simp at h'
+      · by_cases hk1 : k = 1
+        · rw [hk1] at h'
+          simp at h'
+          left
+          refine ⟨hk1, h'⟩
+        · push Not at *
+          have hk2 : k = 2 := by omega
+          rw [hk2] at h'
+          simp at h'
+          have hl : l = 1 := by omega
+          right
+          right
+          left
+          refine ⟨hk2, hl⟩
+    · have h2 : (3^l + 1) % 8 = 4 := by omega
+      rw [← h'] at h2
+      have hnzero : 2^k % 8 ≠ 0 := by omega
+      have hk : k ≤ 2 := by
+        by_contra hkn2
+        push Not at hkn2
+        have hk3 : k ≥ 3 := hkn2
+        have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8  k hk3
+        contradiction
+      by_cases hk0 : k = 0
+      · rw [hk0] at h'
+        simp at h'
+      · by_cases hk1 : k = 1
+        · rw [hk1] at h'
+          simp at h'
+          left
+          refine ⟨hk1, h'⟩
+        · push Not at *
+          have hk2 : k = 2 := by omega
+          rw [hk2] at h'
+          simp at h'
+          have hl : l = 1 := (Nat.pow_eq_self_iff (by norm_num)).mp h'
+          right
+          right
+          left
+          refine ⟨hk2, hl⟩
+  · have h' : 3^l = 2^k + 1 := by
+      have : (3:ℤ)^l = 2^k + 1 := by linarith
+      exact_mod_cast this
+    by_cases hk0 : k = 0
+    · rw [hk0] at h'
+      simp at h'
+      have hwid : 3^l ≠ 2 := by
+        have hobv : 3 ≠ 2 := by norm_num
+        have h2p : Nat.Prime 2 := by trivial
+        by_contra hwid'
+        have hwid'' : 3 = 2 ∧ l = 1 := (Nat.Prime.pow_eq_iff h2p).mp hwid'
+        obtain ⟨hwid1, hwid2⟩ := hwid''
+        contradiction
+      exfalso
+      contradiction
+    · by_cases hk1 : k = 1
+      · rw [hk1] at h'
+        simp at h'
+        have h3p : Nat.Prime 3 := by trivial
+        have hwow : 3 = 3 ∧ l = 1 := (Nat.Prime.pow_eq_iff (h3p)).mp h'
+        obtain ⟨hobv', hl⟩ := hwow
+        right
+        left
+        refine ⟨hk1, hl⟩
+      · push Not at *
+        --push Not at hk1
+        have hk2 : k ≥ 2 := by omega
+        have h4t2k : 4 ∣ 2^k := by
+          obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hk2
+          rw [pow_add]
+          omega
+        have h2k1mod41 : (2^k + 1) % 4 = 1 := by omega
+        rw [← h'] at h2k1mod41
+        have hlevens : l ∈ evens := even_of_three_pow_mod_four_eq_one l h2k1mod41
+        have hleven : ∃ (m : ℕ), l = 2 * m := by exact(even_iff_exists_two_nsmul l).mp hlevens
+        obtain ⟨m, hl2m⟩ := hleven
+        have h'' : (2 : ℤ)^k = 3^l - 1 := by linarith
+        rw [hl2m] at h''
+        have hbin : (3 : ℤ)^(2 * m) - 1 = (3^m - 1) * (3^m + 1) := by ring
+        rw [hbin] at h''
+        
 
 
 
@@ -126,4 +229,74 @@ lemma eq_of_two_pow_eq_two_pow_add_two (a b : ℕ) (h : 2^b = 2^a + 2): a = 1 �
 
 
 
- 
+-- theorem abs_two_pow_sub_three_pow_eq_one_iff (k l : ℕ) (h : |(2 : ℤ)^k - 3^l| = 1) :
+-- (k = 1 ∧ l = 0) ∨ (k = 1 ∧ l = 1) ∨ (k = 2 ∧ l = 1) ∨ (k = 3 ∧ l = 2):= by
+--   by_cases h' : 2^k = 3^l + 1
+--   · have hl : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := three_pow_mod_eight l
+--     -- have h'' : 2^k - 1 = 3^l := by
+--     --   rw [h']
+--     --   simp
+--     obtain hl1 | hl2 := hl
+--     · --rw [← h''] at hl1
+--       have h2 : (3^l + 1) % 8 = 2 := by omega
+--       rw [← h'] at h2
+--       have hnzero : 2^k % 8 ≠ 0 := by omega
+--       have hk : k ≤ 2 := by
+--         by_contra hkn2
+--         push Not at hkn2
+--         have hk3 : k ≥ 3 := hkn2
+--         have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8  k hk3
+--         contradiction
+--       by_cases hk0 : k = 0
+--       · rw [hk0] at h'
+--         simp at h'
+--       · by_cases hk1 : k = 1
+--         · rw [hk1] at h'
+--           simp at h'
+--           left
+--           refine ⟨hk1, h'⟩
+--         · push Not at *
+--           have hk2 : k = 2 := by omega
+--           rw [hk2] at h'
+--           simp at h'
+--           have hl : l = 1 := by omega
+--           right
+--           right
+--           left
+--           refine ⟨hk2, hl⟩
+--     · have h2 : (3^l + 1) % 8 = 4 := by omega
+--       rw [← h'] at h2
+--       have hnzero : 2^k % 8 ≠ 0 := by omega
+--       have hk : k ≤ 2 := by
+--         by_contra hkn2
+--         push Not at hkn2
+--         have hk3 : k ≥ 3 := hkn2
+--         have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8  k hk3
+--         contradiction
+--       by_cases hk0 : k = 0
+--       · rw [hk0] at h'
+--         simp at h'
+--       · by_cases hk1 : k = 1
+--         · rw [hk1] at h'
+--           simp at h'
+--           left
+--           refine ⟨hk1, h'⟩
+--         · push Not at *
+--           have hk2 : k = 2 := by omega
+--           rw [hk2] at h'
+--           simp at h'
+--           have hl : l = 1 := (Nat.pow_eq_self_iff (by norm_num)).mp h'
+--           right
+--           right
+--           left
+--           refine ⟨hk2, hl⟩
+--   · push Not at *
+--     have h'' : (3 : ℤ)^l = 2^k + 1 := by
+--       have hor : (2 : ℤ)^k - 3^l = 1 ∨ (2 : ℤ)^k - 3^l = -1 := (abs_eq (by norm_num)).mp h
+--       obtain hwid | hbew := hor
+--       · have hwid' : (2 : ℤ)^k = 3^l + 1 := by omega
+--         exfalso
+--         apply h'
+--         exact_mod_cast hwid'
+--       · have hgut : 3^l = 2^k + 1 := by
+--           norm_cast at hbew
