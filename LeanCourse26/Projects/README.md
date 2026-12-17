@@ -1,5 +1,5 @@
 In this Formmalization project, we want to classify
-the solutions to the following diophantine equation:
+the solutions to the following diophantine equation in ℤ:
 
 | 2^ k - 3 ^l | = 1.
 
