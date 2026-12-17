@@ -111,11 +111,14 @@ lemma eq_of_two_pow_eq_two_pow_add_two (a b : ℕ) (h : 2^b = 2^a + 2): a = 1 �
       exact hb1
 
 
+
 #check Int.add_emod
 #check Nat.pow_eq_self_iff
 #check abs_eq
 #loogle
 #check Nat.Prime.pow_eq_iff
+#check Nat.dvd_prime_pow
+
 
 theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^l| = 1) :
 (k = 1 ∧ l = 0) ∨ (k = 1 ∧ l = 1) ∨ (k = 2 ∧ l = 1) ∨ (k = 3 ∧ l = 2):= by
@@ -217,7 +220,60 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
         rw [hl2m] at h''
         have hbin : (3 : ℤ)^(2 * m) - 1 = (3^m - 1) * (3^m + 1) := by ring
         rw [hbin] at h''
-        
+        have hmin1 : m ≥ 1 := by
+          by_contra heq0
+          push Not at heq0
+          have hzero : m = 0 := by omega
+          rw[hzero] at h''
+          simp at h''
+        -- have hpos : 0 < 3^m -1 := by
+        --   have : m ≠ 0 := by
+        --     omega
+        --   have hl1: 1 < 3^m := by
+        --     exact Nat.one_lt_pow this (by norm_num)
+        --   omega
+        -- have hN'' :  2 ^ k = (3 ^ m - 1) * (3 ^ m + 1) := by
+        --   exact_mod_cast h''
+        have h2p : Nat.Prime 2 := by trivial
+        have h1le : 1 ≤ 3^m := Nat.one_le_pow _ _ (by norm_num)
+        have hN'' : 2 ^ k = (3 ^ m - 1) * (3 ^ m + 1) := by
+          have : ((2 ^ k : ℕ) : ℤ) = (((3 ^ m - 1) * (3 ^ m + 1) : ℕ) : ℤ) := by
+            rw [Nat.cast_mul, Nat.cast_sub h1le]
+            push_cast
+            exact h''
+          exact_mod_cast this
+        have hdiv2a : (3^m - 1) ∣ 2^k := by exact ⟨(3^m +1), hN''⟩
+        have hprim_powa : ∃ a ≤ k, 3^m - 1 = 2^a := (Nat.dvd_prime_pow h2p).mp hdiv2a
+        rw[Nat.mul_comm] at hN''
+        have hdiv2b : (3^m + 1) ∣ 2^k := by exact ⟨(3^m -1), hN''⟩
+        have hprim_powb : ∃ b ≤ k, 3^m + 1 = 2^b := (Nat.dvd_prime_pow h2p).mp hdiv2b
+        obtain ⟨a, ak, ha⟩ := hprim_powa
+        obtain ⟨b, bk, hb⟩ := hprim_powb
+        have hhaeqhb : (3 ^ m - 1) + 2 = 3 ^ m + 1 := by omega
+        have bhqeahh : 3 ^ m + 1 =  (3 ^ m - 1) + 2 := hhaeqhb.symm
+        rw[ha, hb] at bhqeahh
+        have hgoal : a = 1 ∧ b = 2 := eq_of_two_pow_eq_two_pow_add_two a b bhqeahh
+        rw[hgoal.1] at ha
+        rw[hgoal.2] at hb
+        simp at ha
+        have hm1 : m = 1 := by
+          have h3p : Nat.Prime 3 := by trivial
+          have hwow : 3 = 3 ∧ m = 1 := (Nat.Prime.pow_eq_iff (h3p)).mp ha
+          exact hwow.2
+        rw[hm1] at hl2m
+        simp at hl2m
+        rw[hm1] at hN''
+        simp at hN''
+        have heq3: k = 3 := by
+            have h8 : 2^k = 2^3 := by                     --rw [hN'']
+              norm_num
+              exact hN''
+            exact Nat.pow_right_injective (le_refl 2) h8
+        right
+        right
+        right
+        refine ⟨heq3, hl2m⟩
+    
 
 
 
