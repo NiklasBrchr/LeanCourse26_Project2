@@ -205,7 +205,6 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
         left
         refine ⟨hk1, hl⟩
       · push Not at *
-        --push Not at hk1
         have hk2 : k ≥ 2 := by omega
         have h4t2k : 4 ∣ 2^k := by
           obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hk2
@@ -226,14 +225,6 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
           have hzero : m = 0 := by omega
           rw[hzero] at h''
           simp at h''
-        -- have hpos : 0 < 3^m -1 := by
-        --   have : m ≠ 0 := by
-        --     omega
-        --   have hl1: 1 < 3^m := by
-        --     exact Nat.one_lt_pow this (by norm_num)
-        --   omega
-        -- have hN'' :  2 ^ k = (3 ^ m - 1) * (3 ^ m + 1) := by
-        --   exact_mod_cast h''
         have h2p : Nat.Prime 2 := by trivial
         have h1le : 1 ≤ 3^m := Nat.one_le_pow _ _ (by norm_num)
         have hN'' : 2 ^ k = (3 ^ m - 1) * (3 ^ m + 1) := by
@@ -265,7 +256,7 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
         rw[hm1] at hN''
         simp at hN''
         have heq3: k = 3 := by
-            have h8 : 2^k = 2^3 := by                     --rw [hN'']
+            have h8 : 2^k = 2^3 := by
               norm_num
               exact hN''
             exact Nat.pow_right_injective (le_refl 2) h8
@@ -273,86 +264,3 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
         right
         right
         refine ⟨heq3, hl2m⟩
-    
-
-
-
-
-
-
-
-
-
-
-
--- theorem abs_two_pow_sub_three_pow_eq_one_iff (k l : ℕ) (h : |(2 : ℤ)^k - 3^l| = 1) :
--- (k = 1 ∧ l = 0) ∨ (k = 1 ∧ l = 1) ∨ (k = 2 ∧ l = 1) ∨ (k = 3 ∧ l = 2):= by
---   by_cases h' : 2^k = 3^l + 1
---   · have hl : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := three_pow_mod_eight l
---     -- have h'' : 2^k - 1 = 3^l := by
---     --   rw [h']
---     --   simp
---     obtain hl1 | hl2 := hl
---     · --rw [← h''] at hl1
---       have h2 : (3^l + 1) % 8 = 2 := by omega
---       rw [← h'] at h2
---       have hnzero : 2^k % 8 ≠ 0 := by omega
---       have hk : k ≤ 2 := by
---         by_contra hkn2
---         push Not at hkn2
---         have hk3 : k ≥ 3 := hkn2
---         have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8  k hk3
---         contradiction
---       by_cases hk0 : k = 0
---       · rw [hk0] at h'
---         simp at h'
---       · by_cases hk1 : k = 1
---         · rw [hk1] at h'
---           simp at h'
---           left
---           refine ⟨hk1, h'⟩
---         · push Not at *
---           have hk2 : k = 2 := by omega
---           rw [hk2] at h'
---           simp at h'
---           have hl : l = 1 := by omega
---           right
---           right
---           left
---           refine ⟨hk2, hl⟩
---     · have h2 : (3^l + 1) % 8 = 4 := by omega
---       rw [← h'] at h2
---       have hnzero : 2^k % 8 ≠ 0 := by omega
---       have hk : k ≤ 2 := by
---         by_contra hkn2
---         push Not at hkn2
---         have hk3 : k ≥ 3 := hkn2
---         have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8  k hk3
---         contradiction
---       by_cases hk0 : k = 0
---       · rw [hk0] at h'
---         simp at h'
---       · by_cases hk1 : k = 1
---         · rw [hk1] at h'
---           simp at h'
---           left
---           refine ⟨hk1, h'⟩
---         · push Not at *
---           have hk2 : k = 2 := by omega
---           rw [hk2] at h'
---           simp at h'
---           have hl : l = 1 := (Nat.pow_eq_self_iff (by norm_num)).mp h'
---           right
---           right
---           left
---           refine ⟨hk2, hl⟩
---   · push Not at *
---     have h'' : (3 : ℤ)^l = 2^k + 1 := by
---       have hor : (2 : ℤ)^k - 3^l = 1 ∨ (2 : ℤ)^k - 3^l = -1 := (abs_eq (by norm_num)).mp h
---       obtain hwid | hbew := hor
---       · have hwid' : (2 : ℤ)^k = 3^l + 1 := by omega
---         exfalso
---         apply h'
---         exact_mod_cast hwid'
---       · have hgut : 3^l = 2^k + 1 := by
---           norm_cast at hbew
