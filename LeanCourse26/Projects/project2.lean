@@ -12,7 +12,7 @@ def odds : Set ℕ := {n : ℕ | Odd n}
 
 #click_suggestions
 
-lemma three_pow_mod_eight (l : ℕ) : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := by
+lemma three_pow_mod_eight {l : ℕ} : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := by
   by_cases h : l ∈ evens
   · have h_even : ∃ (m : ℕ), l = 2 * m := by exact(even_iff_exists_two_nsmul l).mp h
     left
@@ -36,13 +36,13 @@ lemma three_pow_mod_eight (l : ℕ) : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := by
     simp
 
 
-lemma two_to_the_k_eq_zero_mod_8 (k : ℕ) (h: k ≥ 3) : 2^ k % 8 = 0 := by
+lemma two_to_the_k_eq_zero_mod_8 {k : ℕ} (h: k ≥ 3) : 2^ k % 8 = 0 := by
   have h2 : (k - 3) + 3 = k := by exact Nat.sub_add_cancel h
   calc 2^k % 8 = 2^3 * 2^(k-3) % 8 := by rw [pow_mul_pow_sub 2 h]
        _ = 8 * 2^(k-3) % 8 := by rw[← Nat.pow_add']
        _ = 0 := by simp
 
-lemma even_of_three_pow_mod_four_eq_one (l : ℕ) (h : 3^l % 4 = 1): l ∈ evens := by
+lemma even_of_three_pow_mod_four_eq_one {l : ℕ} (h : 3^l % 4 = 1): l ∈ evens := by
   by_contra hneven
   have hlodd : l ∈ odds := Nat.not_even_iff_odd.mp hneven
   have hml : ∃ (m : ℕ), l = 2 * m + 1 := by exact Odd.exists_bit1 hlodd
@@ -61,7 +61,7 @@ lemma even_of_three_pow_mod_four_eq_one (l : ℕ) (h : 3^l % 4 = 1): l ∈ evens
 #check Nat.one_le_two_pow
 #check Nat.pow_eq_self_iff
 
-lemma eq_of_two_pow_eq_two_pow_add_two (a b : ℕ) (h : 2^b = 2^a + 2): a = 1 ∧ b = 2 := by
+lemma eq_of_two_pow_eq_two_pow_add_two {a b : ℕ} (h : 2^b = 2^a + 2): a = 1 ∧ b = 2 := by
   have ha : 2^b > 2^a := by rw [h]; simp
   have hobv : 1 < 2 := by trivial
   have hba : b > a := (Nat.pow_lt_pow_iff_right hobv).mp ha
@@ -120,13 +120,13 @@ lemma eq_of_two_pow_eq_two_pow_add_two (a b : ℕ) (h : 2^b = 2^a + 2): a = 1 �
 #check Nat.dvd_prime_pow
 
 
-theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^l| = 1) :
+theorem abs_two_pow_sub_three_pow_eq_one_iff {k l : ℕ} (h : |(2 : ℤ)^k - 3^l| = 1) :
 (k = 1 ∧ l = 0) ∨ (k = 1 ∧ l = 1) ∨ (k = 2 ∧ l = 1) ∨ (k = 3 ∧ l = 2):= by
   obtain hA | hB := (abs_eq (by norm_num : (0 : ℤ) ≤ 1)).mp h
   · have h' : 2^k = 3^l + 1 := by
       have : (2:ℤ)^k = 3^l + 1 := by linarith
       exact_mod_cast this
-    have hl : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := three_pow_mod_eight l
+    have hl : 3^l % 8 = 1 ∨ 3^l % 8 = 3 := three_pow_mod_eight
     obtain hl1 | hl2 := hl
     · have h2 : (3^l + 1) % 8 = 2 := by omega
       rw [← h'] at h2
@@ -135,7 +135,7 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
         by_contra hkn2
         push Not at hkn2
         have hk3 : k ≥ 3 := hkn2
-        have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8  k hk3
+        have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8 hk3
         contradiction
       by_cases hk0 : k = 0
       · rw [hk0] at h'
@@ -161,7 +161,7 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
         by_contra hkn2
         push Not at hkn2
         have hk3 : k ≥ 3 := hkn2
-        have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8  k hk3
+        have hwid : 2 ^ k % 8 = 0 := two_to_the_k_eq_zero_mod_8 hk3
         contradiction
       by_cases hk0 : k = 0
       · rw [hk0] at h'
@@ -212,7 +212,7 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
           omega
         have h2k1mod41 : (2^k + 1) % 4 = 1 := by omega
         rw [← h'] at h2k1mod41
-        have hlevens : l ∈ evens := even_of_three_pow_mod_four_eq_one l h2k1mod41
+        have hlevens : l ∈ evens := even_of_three_pow_mod_four_eq_one h2k1mod41
         have hleven : ∃ (m : ℕ), l = 2 * m := by exact(even_iff_exists_two_nsmul l).mp hlevens
         obtain ⟨m, hl2m⟩ := hleven
         have h'' : (2 : ℤ)^k = 3^l - 1 := by linarith
@@ -243,7 +243,7 @@ theorem abs_two_pow_sub_three_pow_eq_one_ifff (k l : ℕ) (h : |(2 : ℤ)^k - 3^
         have hhaeqhb : (3 ^ m - 1) + 2 = 3 ^ m + 1 := by omega
         have bhqeahh : 3 ^ m + 1 =  (3 ^ m - 1) + 2 := hhaeqhb.symm
         rw[ha, hb] at bhqeahh
-        have hgoal : a = 1 ∧ b = 2 := eq_of_two_pow_eq_two_pow_add_two a b bhqeahh
+        have hgoal : a = 1 ∧ b = 2 := eq_of_two_pow_eq_two_pow_add_two bhqeahh
         rw[hgoal.1] at ha
         rw[hgoal.2] at hb
         simp at ha
