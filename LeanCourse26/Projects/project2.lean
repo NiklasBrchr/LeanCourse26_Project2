@@ -187,7 +187,7 @@ theorem abs_two_pow_sub_three_pow_eq_one_iff {k l : ℕ} (h : |(2 : ℤ)^k - 3^l
     · rw [hk0] at h'
       simp at h'
       have hwid : 3^l ≠ 2 := by
-        have hobv : 3 ≠ 2 := by norm_num
+        --have hobv : 3 ≠ 2 := by norm_num
         have h2p : Nat.Prime 2 := by trivial
         by_contra hwid'
         have hwid'' : 3 = 2 ∧ l = 1 := (Nat.Prime.pow_eq_iff h2p).mp hwid'
@@ -205,9 +205,8 @@ theorem abs_two_pow_sub_three_pow_eq_one_iff {k l : ℕ} (h : |(2 : ℤ)^k - 3^l
         left
         refine ⟨hk1, hl⟩
       · push Not at *
-        have hk2 : k ≥ 2 := by omega
         have h4t2k : 4 ∣ 2^k := by
-          obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hk2
+          obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le (by omega : k ≥ 2)
           rw [pow_add]
           omega
         have h2k1mod41 : (2^k + 1) % 4 = 1 := by omega
